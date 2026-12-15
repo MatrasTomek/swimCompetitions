@@ -33,9 +33,9 @@ function normalize(s: string): string {
           <a routerLink="/" class="back">← Listy startowe</a>
           <h1 class="swim-page-title">{{ competition()!.nazwa }}</h1>
           @if (isLocal) {
-            <p class="local-note">Lista zaimportowana przez Ciebie — widoczna tylko w tej przeglądarce.</p>
+            <p class="local-note">Lista zaimportowana wcześniej w tej przeglądarce — widoczna tylko tutaj.</p>
             @if (auth.isUser() && !contestUrl()) {
-              <p class="local-note">Ta lista została zaimportowana wcześniej — zaimportuj ją ponownie, aby pobrać wyniki na konto.</p>
+              <p class="local-note">Do tej listy nie można pobrać wyników na konto. Sprawdź, czy te zawody są na stronie głównej.</p>
             }
           }
           <div class="sl-meta">
@@ -49,7 +49,7 @@ function normalize(s: string): string {
             @if (slug && !isLocal) {
               <a [href]="pdfUrl" target="_blank" rel="noopener" class="pdf-btn">⬇ PDF wyniki</a>
             }
-            <!-- Local lists keep the disabled button + re-import hint; server lists offer it only with a contest page -->
+            <!-- Local lists keep the disabled button + note; server lists offer it only with a contest page -->
             @if (auth.isUser() && (isLocal || contestUrl())) {
               <p-button label="Pobierz wyniki na konto" icon="pi pi-download" size="small"
                 [loading]="fetching()" [disabled]="!contestUrl()" (onClick)="fetchResults()" />

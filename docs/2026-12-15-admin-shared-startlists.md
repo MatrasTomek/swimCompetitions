@@ -46,7 +46,8 @@ visitor's browser (`localStorage`, `/moje/:id/lista`). Now **only the admin** im
   fallback those imports would now fail. A generic name keeps the form working as before, and the admin can rename
   the list in `/admin/zawody`.
 - **On server lists, the results button appears only when `contest_url` exists.** Club users cannot import, so a
-  disabled button with a "re-import" hint would mean nothing to them. Local lists keep their old behaviour.
+  disabled button with a "re-import" hint would mean nothing to them. Local lists keep the disabled button, with a
+  note that results cannot be fetched for them.
 
 ## What the reviews caught
 
@@ -67,11 +68,18 @@ visitor's browser (`localStorage`, `/moje/:id/lista`). Now **only the admin** im
   - `/import` shows the public header to the admin, so the admin nav link is never marked active there.
   - Pre-existing issues: the admin competition form ignores a 200 `{error}`, and `competitions.php` saves
     `nazwa` untrimmed in the multipart branch.
-- **Found during final verification (Task 3), not fixed here:**
-  - The cookie banner (`shared/cookie-banner/cookie-banner.component.ts`) still says that athlete data from
-    imported start lists is kept only in the browser and never saved on the server. That is no longer true.
-  - On an old local list without `contest_url`, the note for a club user ("zaimportuj ją ponownie") asks them to
-    re-import, which only the admin can do now.
+- **Found during final verification (Task 3), fixed in the same task:**
+  - The cookie banner (`shared/cookie-banner/cookie-banner.component.ts`) still said that athlete data from
+    imported start lists was kept only in the browser and never saved on the server. It now lists what the browser
+    really stores (login session — the JWT is in `localStorage` — view settings, form state, lists imported earlier
+    in this browser) and says that published start lists are visible to every visitor and come from livetiming.pl,
+    where they are public. Visitors who already clicked "Rozumiem" do not see the banner again (`CONSENT_KEY`
+    unchanged).
+  - On an old local list, the notes said "imported by you" and, for a club user without `contest_url`, asked them
+    to re-import, which only the admin can do now. They now say the list was imported earlier in this browser and
+    that results cannot be fetched for it, pointing to the home page.
+  - The club-user hints on `/konto/zawodnicy` and both statistics pages linked to "zaimportowanej listy startowej"
+    (implying the user imports); they now say "listy startowej zawodów".
 
 ## Verification
 

@@ -14,13 +14,13 @@ const CONSENT_KEY = 'swim-cookie-info-accepted';
           <strong>Pliki cookie i pamięć przeglądarki</strong>
           <p>
             Ta strona nie używa plików cookie śledzących ani reklamowych. W pamięci Twojej przeglądarki
-            (localStorage / sessionStorage) zapisujemy wyłącznie pliki z danymi potrzebnymi do działania
-            serwisu: zaimportowane listy startowe, ustawienia widoku i stan formularzy.
+            (localStorage / sessionStorage) zapisujemy wyłącznie dane potrzebne do działania serwisu:
+            sesję logowania, ustawienia widoku, stan formularzy oraz listy startowe zaimportowane wcześniej
+            w tej przeglądarce.
           </p>
           <p>
-            Dane zawodników z importowanych list startowych są przechowywane wyłącznie w pamięci Twojej
-            przeglądarki — nie zapisujemy ich na serwerze. Pochodzą one z serwisu
-            <a href="https://livetiming.pl" target="_blank" rel="noopener">livetiming.pl</a>.
+            Listy startowe publikowane w serwisie są widoczne dla wszystkich odwiedzających. Pochodzą z serwisu
+            <a href="https://livetiming.pl" target="_blank" rel="noopener">livetiming.pl</a>, gdzie są publicznie dostępne.
           </p>
         </div>
         <p-button label="Rozumiem" (onClick)="accept()" />
