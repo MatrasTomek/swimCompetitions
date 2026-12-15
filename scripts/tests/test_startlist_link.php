@@ -4,6 +4,8 @@
  * (e.g. live.livetiming.pl — the contest pages are blocked for the hosting by Cloudflare).
  */
 require __DIR__ . '/_assert.php';
+// includes/config.php needs includes/secrets.php, so the SSRF allowlist host is defined here (its default value).
+define('ALLOWED_CONTEST_HOST_SUFFIX', 'livetiming.pl');
 require __DIR__ . '/../../includes/startlist_parse.php';
 
 $pdf = 'https://live.livetiming.pl/zak/2026/11_21_oswiecim/startowa.pdf';
@@ -24,5 +26,21 @@ check('pool 50m kept', sl_pool_param('50m'), '50m');
 check('pool 25m kept', sl_pool_param('25m'), '25m');
 check('pool other → 25m', sl_pool_param('33m'), '25m');
 check('pool missing → 25m', sl_pool_param(null), '25m');
+
+// The contest page kept with a saved start list (POST /competitions → contest_url)
+$uuid = 'e90a051a-e507-45d5-a67e-e8b412394eb0';
+$page = "https://livetiming.pl/contest/$uuid";
+check('contest page kept', normalize_contest_page_url($page), $page);
+check('www, query dropped → canonical', normalize_contest_page_url("https://www.livetiming.pl/contest/$uuid?x=1"), $page);
+check('http, upper-case uuid, trailing slash → canonical',
+      normalize_contest_page_url('  http://livetiming.pl/contest/' . strtoupper($uuid) . '/ '), $page);
+check('foreign host dropped', normalize_contest_page_url("https://evil.pl/contest/$uuid"), null);
+check('subdomain trick dropped', normalize_contest_page_url("https://livetiming.pl.evil.pl/contest/$uuid"), null);
+check('javascript: dropped', normalize_contest_page_url('javascript:alert(1)'), null);
+check('start list pdf is not a contest page', normalize_contest_page_url('https://live.livetiming.pl/zak/startowa.pdf'), null);
+check('empty string dropped', normalize_contest_page_url(''), null);
+check('int dropped', normalize_contest_page_url(123), null);
+check('null dropped', normalize_contest_page_url(null), null);
+check('array dropped', normalize_contest_page_url([$page]), null);
 
 finish();
