@@ -43,7 +43,9 @@ import { Competition } from '../../core/models';
                   </div>
                   <div class="competition-card__actions">
                     <a [routerLink]="['/moje', c.id, 'lista']" class="card-link">Lista startowa</a>
-                    <button type="button" class="card-link remove-btn" (click)="removeLocal(c)">Usuń</button>
+                    @if (auth.isAdmin()) {
+                      <button type="button" class="card-link remove-btn" (click)="removeLocal(c)">Usuń</button>
+                    }
                   </div>
                 </div>
               }
@@ -60,7 +62,9 @@ import { Competition } from '../../core/models';
                     <td data-label="🏊">{{ c.klub }}</td>
                     <td class="actions cell-actions">
                       <a [routerLink]="['/moje', c.id, 'lista']">Lista</a>
-                      <button type="button" class="remove-link" (click)="removeLocal(c)">Usuń</button>
+                      @if (auth.isAdmin()) {
+                        <button type="button" class="remove-link" (click)="removeLocal(c)">Usuń</button>
+                      }
                     </td>
                   </tr>
                 }
@@ -207,10 +211,10 @@ export class HomeComponent implements OnInit {
   setScope(value: 'latest' | 'all') { this.scope.set(value); writePref('swim-scope', value); }
   setView(value: 'grid' | 'list')   { this.view.set(value);  writePref('swim-view',  value); }
 
+  /** Removing lists is the admin's alone — the button is shown only to the admin, and the method checks it again. */
   async removeLocal(c: LocalCompetition) {
-    // Results fetched to the club account live on the server — removing the browser copy keeps them
-    const kept = this.auth.isUser() ? ' Wyniki pobrane na konto zostaną zachowane.' : '';
-    if (await this.deletion.confirm({ message: `Czy na pewno usunąć „${c.nazwa}”?${kept}` })) this.local.remove(c.id);
+    if (!this.auth.isAdmin()) return;
+    if (await this.deletion.confirm({ message: `Czy na pewno usunąć „${c.nazwa}”?` })) this.local.remove(c.id);
   }
 }
 

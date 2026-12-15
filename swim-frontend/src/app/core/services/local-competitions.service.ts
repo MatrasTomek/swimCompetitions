@@ -5,7 +5,7 @@ const STORAGE_KEY = 'swim_local_competitions';
 
 /**
  * Start list a visitor imported before imports became admin-only and moved to the server — kept only in this
- * browser (localStorage). Legacy: still readable and removable, nothing new is written here.
+ * browser (localStorage). Legacy: still readable, nothing new is written here; only the admin may remove them.
  */
 export interface LocalCompetition extends Competition {
   id: string;
