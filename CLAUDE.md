@@ -53,7 +53,7 @@ npm test
 
 ### Data Storage (JSON files + MongoDB for accounts)
 
-- `zawody/*.json` — one file per competition; required field: `bloki` (array of race blocks)
+- `zawody/*.json` — one file per competition; required field: `bloki` (array of race blocks); optional `contest_url` (canonical `https://livetiming.pl/contest/{uuid}`, set by the admin's start list import) — when present, club users get "Pobierz wyniki na konto" on the list
 - `zawodnicy/*.json` — per-athlete race history, auto-generated from result fetching
 - `zapowiedzi.json` — competitions without a start list ("coming soon")
 - `live_config.json` — currently active live competition config

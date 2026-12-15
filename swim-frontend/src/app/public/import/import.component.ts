@@ -33,7 +33,7 @@ interface ImportFormState {
   imports: [FormsModule, RouterLink, InputText, Button, Message, Card, Toast, Dialog, HeaderComponent, SearchInputComponent],
   providers: [MessageService],
   template: `
-    <app-header />
+    <app-header [isAdmin]="true" />
     <div class="swim-page">
       <a routerLink="/" class="back">← Listy startowe</a>
       <h1 class="swim-page-title">Pobierz listę startową</h1>
