@@ -48,7 +48,7 @@ import { environment } from '../../../environments/environment';
               w nowej karcie.
             </p>
           } @else {
-            <p>Wpłaty uruchomimy wkrótce.</p>
+            <p>Wyślij przelew na telefon: 795 727 977 - Dziękujemy!</p>
           }
 
           <h2>Kontakt</h2>
