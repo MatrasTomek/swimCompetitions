@@ -4,13 +4,14 @@
  *   GET    /api/v1/competitions              → list (public)
  *   GET    /api/v1/competitions/{slug}       → single competition (public)
  *   GET    /api/v1/competitions/{slug}/pdf   → generate PDF (public)
- *   POST   /api/v1/competitions              → create (auth)
+ *   POST   /api/v1/competitions              → create (auth; JSON with bloki keeps a valid contest_url)
  *   PUT    /api/v1/competitions/{slug}       → update metadata (auth)
  *   DELETE /api/v1/competitions/{slug}       → delete (auth)
  */
 
 require_once __DIR__ . '/../../includes/config.php';
 require_once __DIR__ . '/../../includes/functions.php';
+require_once __DIR__ . '/../../includes/startlist_parse.php'; // normalize_contest_page_url()
 require_once __DIR__ . '/require_auth.php';
 
 function handle_competitions(string $slug, string $sub, string $method): void {
@@ -86,6 +87,9 @@ function handle_competitions(string $slug, string $sub, string $method): void {
             $filename = unique_filename(slugify($nazwa ?: 'zawody'));
             $dest     = ZAWODY_DIR . '/' . $filename;
             $zawody   = array_intersect_key($body, array_flip(['nazwa','miejsce','data','klub','basen','bloki']));
+            // The contest page lets club users fetch the results; kept only when it is a livetiming.pl contest page
+            $contest_url = normalize_contest_page_url($body['contest_url'] ?? null);
+            if ($contest_url !== null) $zawody['contest_url'] = $contest_url;
             if (!write_json_atomic($dest, $zawody)) {
                 http_response_code(500);
                 echo json_encode(['error' => 'Nie udało się zapisać pliku zawodów.']);

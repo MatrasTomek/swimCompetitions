@@ -21,10 +21,13 @@ import { AuthService } from '../../core/services/auth.service';
           <a routerLink="/admin/zawodnicy" routerLinkActive="active">Zawodnicy</a>
           <a routerLink="/admin/live" routerLinkActive="active">Live</a>
           <a routerLink="/admin/uzytkownicy" routerLinkActive="active">Konta</a>
+          <a routerLink="/import" routerLinkActive="active">Pobierz zawody</a>
           <p-button label="Wyloguj" icon="pi pi-sign-out" ariaLabel="Wyloguj" severity="secondary" size="small" styleClass="logout-btn" (onClick)="auth.logout()" />
         } @else {
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Listy startowe</a>
-          <a routerLink="/import" routerLinkActive="active">Pobierz zawody</a>
+          @if (auth.isAdmin()) {
+            <a routerLink="/import" routerLinkActive="active">Pobierz zawody</a>
+          }
           @if (auth.isUser()) {
             <a routerLink="/konto/zawodnicy" routerLinkActive="active">Moi zawodnicy</a>
             <a routerLink="/konto/statystyki" routerLinkActive="active">Statystyki</a>
@@ -67,10 +70,10 @@ import { AuthService } from '../../core/services/auth.service';
       .swim-header__name--short { display: inline; }
       .swim-header__nav { gap: .75rem; }
       .swim-header__nav a { font-size: .85rem; }
-      /* The club user's five-item menu scrolls sideways inside the header instead of widening the page */
-      .swim-header--user .swim-header__brand { flex-shrink: 0; }
-      .swim-header--user .swim-header__nav { flex-shrink: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-      .swim-header--user .swim-header__nav::-webkit-scrollbar { display: none; }
+      /* The club user's and the admin's five-item menus scroll sideways inside the header instead of widening the page */
+      .swim-header--user .swim-header__brand, .swim-header--admin .swim-header__brand { flex-shrink: 0; }
+      .swim-header--user .swim-header__nav, .swim-header--admin .swim-header__nav { flex-shrink: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+      .swim-header--user .swim-header__nav::-webkit-scrollbar, .swim-header--admin .swim-header__nav::-webkit-scrollbar { display: none; }
       /* Wyloguj — sama ikona */
       :host ::ng-deep .logout-btn .p-button-label { display: none; }
       :host ::ng-deep .logout-btn .p-button-icon { margin: 0; }
@@ -88,13 +91,9 @@ import { AuthService } from '../../core/services/auth.service';
     @media (max-width: 340px) {
       .swim-header__name--short { display: none; }
     }
-    /* Menu admina jest szersze — samo logo wcześniej */
-    @media (max-width: 374px) {
-      .swim-header--admin .swim-header__name--short { display: none; }
-    }
-    /* Menu zalogowanego klubu ma pięć pozycji — samo logo na telefonach */
+    /* Menu admina i zalogowanego klubu mają po pięć pozycji — samo logo na telefonach */
     @media (max-width: 640px) {
-      .swim-header--user .swim-header__name--short { display: none; }
+      .swim-header--user .swim-header__name--short, .swim-header--admin .swim-header__name--short { display: none; }
     }
   `]
 })

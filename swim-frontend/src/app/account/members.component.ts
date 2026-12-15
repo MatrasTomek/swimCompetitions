@@ -49,7 +49,7 @@ const SEX_OPTIONS = [{ label: 'M', value: 'M' }, { label: 'K', value: 'K' }];
         </div>
         <p class="hint">
           Wyniki pobierzesz z livetiming.pl przyciskiem „Pobierz wyniki na konto” na stronie
-          <a routerLink="/">zaimportowanej listy startowej</a> — trafią do zawodników o tym samym imieniu, nazwisku i roku urodzenia.
+          <a routerLink="/">listy startowej zawodów</a> — trafią do zawodników o tym samym imieniu, nazwisku i roku urodzenia.
         </p>
         @if (resultsError()) { <p-message severity="warn" [text]="resultsError()!" class="results-error" /> }
 

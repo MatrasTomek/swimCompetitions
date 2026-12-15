@@ -55,7 +55,7 @@ import { parseSeason, seasonYears } from './season';
         } @else if (!results().length) {
           <p class="empty">
             Brak wyników w sezonie {{ season() }}. Pobierz je przyciskiem „Pobierz wyniki na konto” na stronie
-            <a routerLink="/">zaimportowanej listy startowej</a>.
+            <a routerLink="/">listy startowej zawodów</a>.
           </p>
         } @else {
           <div class="tiles">

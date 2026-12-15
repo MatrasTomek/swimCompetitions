@@ -16,6 +16,7 @@ export const routes: Routes = [
   },
   {
     path: 'import',
+    canActivate: [adminGuard],
     loadComponent: () => import('./public/import/import.component').then(m => m.ImportComponent),
   },
   {

@@ -1,14 +1,15 @@
 <?php
 /**
  * Start list import:
- *   POST /api/v1/startlist/preview → parse PDF, return zawody JSON + stats (public, rate-limited per IP)
+ *   POST /api/v1/startlist/preview → parse PDF, return zawody JSON + stats (admin only, rate-limited per IP)
  *
- * The imported start list is kept only in the visitor's browser — it is never written to zawody/.
+ * Nothing is written here: the SPA saves the parsed list via POST /competitions (bloki + contest_url).
  */
 
 require_once __DIR__ . '/../../includes/config.php';
 require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../includes/startlist_parse.php';
+require_once __DIR__ . '/require_auth.php';
 
 function handle_startlist(string $sub, string $method): void {
     if ($method !== 'POST') {
@@ -23,6 +24,8 @@ function handle_startlist(string $sub, string $method): void {
     $body = $is_upload ? [] : (json_decode(file_get_contents('php://input'), true) ?? []);
 
     if ($sub === 'preview') {
+        api_require_admin();
+
         if (STARTLIST_PREVIEW_RATE_LIMIT && startlist_preview_rate_limited($_SERVER['REMOTE_ADDR'] ?? 'unknown')) {
             http_response_code(429);
             echo json_encode(['error' => 'Zbyt wiele zapytań. Spróbuj ponownie później.'], JSON_UNESCAPED_UNICODE);

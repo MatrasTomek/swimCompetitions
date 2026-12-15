@@ -23,7 +23,7 @@ export class ApiService {
   }
 
   createCompetition(data: Partial<Competition>) {
-    return this.http.post<{ ok: boolean; file?: string; id?: string }>(`${this.base}/competitions`, data);
+    return this.http.post<{ ok?: boolean; file?: string; id?: string; error?: string }>(`${this.base}/competitions`, data);
   }
 
   uploadCompetitionFile(formData: FormData) {

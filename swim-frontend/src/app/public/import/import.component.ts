@@ -12,10 +12,10 @@ import { HeaderComponent } from '../../shared/header/header.component';
 import { SearchInputComponent } from '../../shared/search-input/search-input.component';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
-import { LocalCompetitionsService } from '../../core/services/local-competitions.service';
 import { Competition, LtContest, LtCacheStatus } from '../../core/models';
 import { isDrawingClub } from './drawing-club';
 import { startlistLinkKind } from './startlist-link';
+import { listName } from './list-name';
 
 const FORM_STORAGE_KEY = 'swim_import_form';
 
@@ -181,7 +181,7 @@ interface ImportFormState {
               [disabled]="loading()" (onClick)="doImport()" />
           </div>
           <small class="hint">
-            Lista zostanie zapisana tylko w tej przeglądarce — nie trafia na serwer i nie jest publikowana na stronie.
+            Lista zostanie zapisana na serwerze i od razu będzie widoczna dla wszystkich na stronie głównej.
           </small>
         </div>
       </p-card>
@@ -250,7 +250,6 @@ export class ImportComponent implements OnInit, OnDestroy {
   private api    = inject(ApiService);
   private router = inject(Router);
   private msg    = inject(MessageService);
-  private local  = inject(LocalCompetitionsService);
   readonly auth  = inject(AuthService);
 
   // ── Form state (persisted in sessionStorage) ─────────────────────────
@@ -422,10 +421,26 @@ export class ImportComponent implements OnInit, OnDestroy {
     request.subscribe({
       next: res => {
         if (!res.ok) { this.fail(res.error ?? 'Błąd parsowania.'); return; }
-        const item = this.local.add(this.withContestFallbacks(res.zawody), contestUrl);
-        this.router.navigate(['/moje', item.id, 'lista']);
+        const zawody = this.withContestFallbacks(res.zawody);
+        this.save({
+          ...zawody,
+          nazwa: listName(zawody.nazwa, klub),
+          ...(contestUrl ? { contest_url: contestUrl } : {}),
+        });
       },
       error: err => this.fail(err.error?.error ?? 'Błąd połączenia.'),
+    });
+  }
+
+  /** Stores the parsed list in `zawody/` (admin only) — from then on everyone sees it on the home page. */
+  private save(zawody: Competition) {
+    this.api.createCompetition(zawody).subscribe({
+      next: res => {
+        // Validation errors come back as HTTP 200 with `error` and no `ok`
+        if (!res.ok || !res.file) { this.fail(res.error ?? 'Nie udało się zapisać listy.'); return; }
+        this.router.navigate(['/zawody', res.file.replace(/\.json$/, ''), 'lista']);
+      },
+      error: err => this.fail(err.error?.error ?? 'Nie udało się zapisać listy.'),
     });
   }
 

@@ -80,6 +80,19 @@ function sl_contest_uuid(string $url): ?string {
 }
 
 /**
+ * The livetiming.pl contest page kept with a saved start list (`contest_url` in zawody/*.json),
+ * in its canonical form `https://livetiming.pl/contest/{uuid}`; null for anything else
+ * (another host, a PDF link, a `javascript:` URL, a non-string).
+ */
+function normalize_contest_page_url(mixed $url): ?string {
+    if (!is_string($url)) return null;
+    $uuid = sl_contest_uuid($url);
+    if ($uuid === null) return null;
+    require_once __DIR__ . '/functions.php';
+    return is_allowed_contest_host(trim($url)) ? 'https://livetiming.pl/contest/' . $uuid : null;
+}
+
+/**
  * Reads the contest object livetiming.pl embeds in `window.__data`
  * (`"contests":{"<uuid>":{"name":…,"pool":{…},"startDate":…,"files":{…}}}`).
  * `window.__data` also holds JS functions, so only the contest object is cut out (by brace matching) and decoded.

@@ -32,6 +32,8 @@ export interface Competition {
   has_file?: boolean;
   has_results?: boolean;
   id?: string;
+  /** livetiming.pl contest page the list was imported from — lets a club account fetch results; missing on older lists. */
+  contest_url?: string;
 }
 
 export interface AthleteRow {
