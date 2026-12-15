@@ -15,6 +15,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { Competition, LtContest, LtCacheStatus } from '../../core/models';
 import { isDrawingClub } from './drawing-club';
 import { startlistLinkKind } from './startlist-link';
+import { listName } from './list-name';
 
 const FORM_STORAGE_KEY = 'swim_import_form';
 
@@ -420,7 +421,12 @@ export class ImportComponent implements OnInit, OnDestroy {
     request.subscribe({
       next: res => {
         if (!res.ok) { this.fail(res.error ?? 'Błąd parsowania.'); return; }
-        this.save({ ...this.withContestFallbacks(res.zawody), ...(contestUrl ? { contest_url: contestUrl } : {}) });
+        const zawody = this.withContestFallbacks(res.zawody);
+        this.save({
+          ...zawody,
+          nazwa: listName(zawody.nazwa, klub),
+          ...(contestUrl ? { contest_url: contestUrl } : {}),
+        });
       },
       error: err => this.fail(err.error?.error ?? 'Błąd połączenia.'),
     });
@@ -430,7 +436,8 @@ export class ImportComponent implements OnInit, OnDestroy {
   private save(zawody: Competition) {
     this.api.createCompetition(zawody).subscribe({
       next: res => {
-        if (!res.ok || !res.file) { this.fail('Nie udało się zapisać listy.'); return; }
+        // Validation errors come back as HTTP 200 with `error` and no `ok`
+        if (!res.ok || !res.file) { this.fail(res.error ?? 'Nie udało się zapisać listy.'); return; }
         this.router.navigate(['/zawody', res.file.replace(/\.json$/, ''), 'lista']);
       },
       error: err => this.fail(err.error?.error ?? 'Nie udało się zapisać listy.'),
