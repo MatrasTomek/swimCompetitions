@@ -28,7 +28,8 @@ visitor's browser (`localStorage`, `/moje/:id/lista`). Now **only the admin** im
     unit-tested).
   - "Pobierz wyniki na konto" now also appears on server lists that carry `contest_url`.
   - Old browser lists stay readable under "Moje wcześniejsze listy (tylko w tej przeglądarce)" and at
-    `/moje/:id/lista` (they can still be removed). `LocalCompetitionsService.add()` was removed, so nothing new is written to `localStorage`.
+    `/moje/:id/lista` (they can still be removed). `LocalCompetitionsService.add()` was removed, so nothing new is
+    written to `localStorage`.
 
 ## Decisions
 
@@ -46,8 +47,9 @@ visitor's browser (`localStorage`, `/moje/:id/lista`). Now **only the admin** im
   fallback those imports would now fail. A generic name keeps the form working as before, and the admin can rename
   the list in `/admin/zawody`.
 - **On server lists, the results button appears only when `contest_url` exists.** Club users cannot import, so a
-  disabled button with a "re-import" hint would mean nothing to them. Local lists keep the disabled button, with a
-  note that results cannot be fetched for them.
+  disabled button with a "re-import" hint would mean nothing to them. Old local lists without `contest_url` keep
+  the disabled button, with a note that results cannot be fetched for them. Old local lists that do have
+  `contest_url` keep a working button (`public/start-list/start-list.component.ts`).
 
 ## What the reviews caught
 
@@ -80,6 +82,16 @@ visitor's browser (`localStorage`, `/moje/:id/lista`). Now **only the admin** im
     that results cannot be fetched for it, pointing to the home page.
   - The club-user hints on `/konto/zawodnicy` and both statistics pages linked to "zaimportowanej listy startowej"
     (implying the user imports); they now say "listy startowej zawodów".
+- **Final whole-branch review, fixed in one wave:**
+  - `/import` now renders `<app-header [isAdmin]="true" />` (the route is behind `adminGuard`), so the admin keeps
+    the admin nav there (logout, "Pobierz zawody" highlighted). This resolves the deferred header minor above.
+  - The `bloki` branch of `POST /competitions` stored raw body values. It now stores the trimmed, length-capped
+    `nazwa`, `miejsce`, `data` and `klub`; `basen` is kept only as `25m` or `50m` (any other value drops the key,
+    and readers default to `50m`, as for older files without it).
+  - `startlist_parse.php` (and with it the PDF extractor) is loaded only in that branch, not on every
+    competitions request. This resolves the Task 1 minor above.
+  - `CLAUDE.md` documents the optional `contest_url` in `zawody/*.json`; the "Decisions" note on local lists now
+    says the disabled button applies only to lists without `contest_url`.
 
 ## Verification
 

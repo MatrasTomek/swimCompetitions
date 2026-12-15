@@ -11,7 +11,6 @@
 
 require_once __DIR__ . '/../../includes/config.php';
 require_once __DIR__ . '/../../includes/functions.php';
-require_once __DIR__ . '/../../includes/startlist_parse.php'; // normalize_contest_page_url()
 require_once __DIR__ . '/require_auth.php';
 
 function handle_competitions(string $slug, string $sub, string $method): void {
@@ -86,7 +85,14 @@ function handle_competitions(string $slug, string $sub, string $method): void {
         if (is_array($body['bloki'] ?? null)) {
             $filename = unique_filename(slugify($nazwa ?: 'zawody'));
             $dest     = ZAWODY_DIR . '/' . $filename;
-            $zawody   = array_intersect_key($body, array_flip(['nazwa','miejsce','data','klub','basen','bloki']));
+            // Only the cleaned (trimmed, length-capped) metadata is stored; basen is optional
+            // (readers default to 50m), so anything but 25m/50m drops the key
+            $zawody = ['nazwa' => $nazwa, 'miejsce' => $miejsce, 'data' => $data, 'klub' => $klub];
+            $basen  = $body['basen'] ?? null;
+            if ($basen === '25m' || $basen === '50m') $zawody['basen'] = $basen;
+            $zawody['bloki'] = $body['bloki'];
+            // Loaded here only: pulls in the PDF extractor, which no other competitions request needs
+            require_once __DIR__ . '/../../includes/startlist_parse.php'; // normalize_contest_page_url()
             // The contest page lets club users fetch the results; kept only when it is a livetiming.pl contest page
             $contest_url = normalize_contest_page_url($body['contest_url'] ?? null);
             if ($contest_url !== null) $zawody['contest_url'] = $contest_url;
