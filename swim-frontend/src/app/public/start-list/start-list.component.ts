@@ -10,7 +10,7 @@ import { plural } from '../../shared/plural';
 import { resultsFetchMessage } from '../../shared/results-fetch-message';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
-import { LocalCompetition, LocalCompetitionsService } from '../../core/services/local-competitions.service';
+import { LocalCompetitionsService } from '../../core/services/local-competitions.service';
 import { Competition, Blok, Start } from '../../core/models';
 
 /** Lowercases and strips diacritics (incl. "ł", which NFD doesn't decompose). */
@@ -49,7 +49,8 @@ function normalize(s: string): string {
             @if (slug && !isLocal) {
               <a [href]="pdfUrl" target="_blank" rel="noopener" class="pdf-btn">⬇ PDF wyniki</a>
             }
-            @if (isLocal && auth.isUser()) {
+            <!-- Local lists keep the disabled button + re-import hint; server lists offer it only with a contest page -->
+            @if (auth.isUser() && (isLocal || contestUrl())) {
               <p-button label="Pobierz wyniki na konto" icon="pi pi-download" size="small"
                 [loading]="fetching()" [disabled]="!contestUrl()" (onClick)="fetchResults()" />
               @if (fetched()) { <a routerLink="/konto/statystyki" class="pdf-btn">Zobacz statystyki →</a> }
@@ -127,7 +128,7 @@ export class StartListComponent implements OnInit {
   isLocal = false;
 
   /** Club users: results of their members are fetched from the contest this list was imported from. */
-  contestUrl = computed(() => (this.competition() as LocalCompetition | null)?.contest_url ?? '');
+  contestUrl = computed(() => this.competition()?.contest_url ?? '');
   fetching = signal(false);
   fetched  = signal(false);
   /** The account has no club members yet — shown inline, since a toast cannot carry a router link. */

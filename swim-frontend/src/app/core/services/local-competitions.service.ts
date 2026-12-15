@@ -3,12 +3,13 @@ import { Competition } from '../models';
 
 const STORAGE_KEY = 'swim_local_competitions';
 
-/** Start list imported by a visitor — kept only in this browser (localStorage), never sent to the server. */
+/**
+ * Start list a visitor imported before imports became admin-only and moved to the server — kept only in this
+ * browser (localStorage). Legacy: still readable and removable, nothing new is written here.
+ */
 export interface LocalCompetition extends Competition {
   id: string;
   imported_at: string;
-  /** livetiming.pl contest page the list was imported from — needed to fetch results; missing on older imports. */
-  contest_url?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -19,17 +20,6 @@ export class LocalCompetitionsService {
 
   get(id: string): LocalCompetition | null {
     return this._items().find(c => c.id === id) ?? null;
-  }
-
-  add(zawody: Competition, contestUrl?: string): LocalCompetition {
-    const item: LocalCompetition = {
-      ...zawody,
-      ...(contestUrl ? { contest_url: contestUrl } : {}),
-      id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-      imported_at: new Date().toISOString(),
-    };
-    this.persist([item, ...this._items()]);
-    return item;
   }
 
   remove(id: string): void {

@@ -23,12 +23,14 @@ import { Competition } from '../../core/models';
         <app-search-input class="search-box" placeholder="Szukaj list startowych..." [(value)]="query" [badge]="resultsBadge()" />
         <p-selectbutton [options]="scopeOpts" [ngModel]="scope()" (ngModelChange)="setScope($event)" [allowEmpty]="false" optionLabel="label" optionValue="value" />
         <p-selectbutton [options]="viewOpts" [ngModel]="view()" (ngModelChange)="setView($event)" [allowEmpty]="false" optionLabel="label" optionValue="value" />
-        <a routerLink="/import" class="card-link gold import-link">⇪ Pobierz zawody</a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/import" class="card-link gold import-link">⇪ Pobierz zawody</a>
+        }
       </div>
 
       @if (localFiltered().length > 0) {
         <section class="local-section">
-          <h2 class="local-title">Moje listy <small>(tylko w tej przeglądarce)</small></h2>
+          <h2 class="local-title">Moje wcześniejsze listy <small>(tylko w tej przeglądarce)</small></h2>
           @if (view() === 'grid') {
             <div class="competition-grid">
               @for (c of localFiltered(); track c.id) {
@@ -77,8 +79,10 @@ import { Competition } from '../../core/models';
         @if (localFiltered().length === 0) {
           @if (query().trim()) {
             <p class="empty">Nie znaleziono list startowych.</p>
-          } @else {
+          } @else if (auth.isAdmin()) {
             <p class="empty"><a routerLink="/import" class="card-link gold import-link">⇪ Pobierz zawody</a></p>
+          } @else {
+            <p class="empty">Brak list startowych.</p>
           }
         }
       } @else if (view() === 'grid') {
@@ -158,7 +162,7 @@ export class HomeComponent implements OnInit {
   private api = inject(ApiService);
   readonly local = inject(LocalCompetitionsService);
   private deletion = inject(ConfirmDeleteService);
-  private auth = inject(AuthService);
+  readonly auth = inject(AuthService);
 
   loading   = signal(true);
   loadError = signal<string | null>(null);
@@ -178,7 +182,7 @@ export class HomeComponent implements OnInit {
     return list;
   });
 
-  /** Visitor's own imported lists — searched too, but never cut by the "latest" scope. */
+  /** Lists imported into this browser before imports moved to the server — searched too, but never cut by the "latest" scope. */
   localFiltered = computed(() => matchesQuery(this.local.items(), this.query().trim().toLowerCase()));
 
   resultsBadge = computed(() => {
