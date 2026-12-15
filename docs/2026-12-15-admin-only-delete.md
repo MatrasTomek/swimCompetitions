@@ -16,3 +16,8 @@ Only the admin may remove start lists.
 - Non-admin visitors keep read access to their legacy local lists; they can no longer remove them from the UI
   (clearing site data in the browser still removes them — it is their own browser storage).
 - This replaces "(they can still be removed)" from `docs/2026-12-15-admin-shared-startlists.md` (SC-053) for non-admins.
+
+## Start list page: no "PDF wyniki" button
+- `public/start-list/start-list.component.ts`: the "⬇ PDF wyniki" link (to `GET /competitions/{slug}/pdf`) is no longer
+  shown on start lists; the `pdfUrl` getter went with it. The results PDF stays on the results page
+  (`/zawody/<slug>/wyniki`, "⬇ Pobierz PDF"), and the API endpoint is unchanged.

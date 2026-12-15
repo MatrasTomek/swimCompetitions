@@ -46,14 +46,11 @@ function normalize(s: string): string {
           <div class="sl-actions">
             <app-search-input class="search-box" placeholder="Szukaj zawodnika..." [(value)]="query"
               [badge]="filteredCount() + ' ' + startsLabel(filteredCount())" />
-            @if (slug && !isLocal) {
-              <a [href]="pdfUrl" target="_blank" rel="noopener" class="pdf-btn">⬇ PDF wyniki</a>
-            }
             <!-- Local lists keep the disabled button + note; server lists offer it only with a contest page -->
             @if (auth.isUser() && (isLocal || contestUrl())) {
               <p-button label="Pobierz wyniki na konto" icon="pi pi-download" size="small"
                 [loading]="fetching()" [disabled]="!contestUrl()" (onClick)="fetchResults()" />
-              @if (fetched()) { <a routerLink="/konto/statystyki" class="pdf-btn">Zobacz statystyki →</a> }
+              @if (fetched()) { <a routerLink="/konto/statystyki" class="link-btn">Zobacz statystyki →</a> }
             }
           </div>
           @if (noMembers()) {
@@ -99,7 +96,7 @@ function normalize(s: string): string {
     .sl-meta      { display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: var(--swim-muted); font-size: .9rem; margin: .5rem 0 1rem; }
     .sl-actions   { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
     .search-box   { flex: 1; min-width: min(240px, 100%); }
-    .pdf-btn      { color: var(--swim-gold); border: 1px solid var(--swim-gold); border-radius: 4px; padding: .4rem .8rem; text-decoration: none; font-size: .85rem; }
+    .link-btn      { color: var(--swim-gold); border: 1px solid var(--swim-gold); border-radius: 4px; padding: .4rem .8rem; text-decoration: none; font-size: .85rem; }
     .center-spin  { display: flex; justify-content: center; padding: 3rem; }
     .empty        { color: var(--swim-muted); text-align: center; padding: 2rem; }
     .error-text   { color: var(--swim-red); }
@@ -133,10 +130,6 @@ export class StartListComponent implements OnInit {
   fetched  = signal(false);
   /** The account has no club members yet — shown inline, since a toast cannot carry a router link. */
   noMembers = signal(false);
-
-  get pdfUrl(): string {
-    return this.api.getCompetitionPdfUrl(this.slug);
-  }
 
   filteredBloki = computed(() => {
     const comp = this.competition();
