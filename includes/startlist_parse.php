@@ -173,6 +173,11 @@ function sl_int_to_roman(int $n): string {
     return $map[$n - 1] ?? (string)$n;
 }
 
+/** A lane number as start lists print it: 10-lane pools number lanes 0–9, the others 1–8 or 1–10. */
+function sl_is_lane(int $tor): bool {
+    return $tor >= 0 && $tor <= 10;
+}
+
 /**
  * A date as start lists print it: "20.09.2026", "20/9/2026" or ISO "2026-09-20"
  * (Splash uses the date format of the PC it runs on).
@@ -362,7 +367,7 @@ function sl_club_matches(string $filter, string $club): bool {
  *
  * Expected layout (pdftotext -layout):
  *   "  4   WAS AMELIA         10  OLI BRZESKO    5:23.71"
- *   leading spaces + lane(1-10) + 1+spaces + NAME + spaces + YOB + spaces + CLUB + optional [code] + optional time
+ *   leading spaces + lane(0-10) + 1+spaces + NAME + spaces + YOB + spaces + CLUB + optional [code] + optional time
  */
 function sl_parse_entry_line(string $line, array $event, array $heat, string $club_filter): ?array {
     $trimmed = trim($line);
@@ -371,7 +376,7 @@ function sl_parse_entry_line(string $line, array $event, array $heat, string $cl
     // Must begin with (optional spaces +) 1-2 digit lane number + ≥1 space
     if (!preg_match('/^\s{0,6}(\d{1,2})\s+/u', $line, $lm)) return null;
     $tor = (int)$lm[1];
-    if ($tor < 1 || $tor > 10) return null;
+    if (!sl_is_lane($tor)) return null;
 
     // Rest of line after lane
     $rest = substr($line, (int)strpos($line, $lm[0]) + strlen($lm[0]));
@@ -743,7 +748,7 @@ function parse_startlist_text_vertical(string $text, string $club_filter, string
         // ── Entry state machine ───────────────────────────────────────────────
         switch ($state) {
             case 'IDLE':
-                if (preg_match('/^\d{1,2}$/', $trimmed) && (int)$trimmed >= 1 && (int)$trimmed <= 10) {
+                if (preg_match('/^\d{1,2}$/', $trimmed) && sl_is_lane((int)$trimmed)) {
                     $e_lane = (int)$trimmed;
                     $e_name = $e_yob = $e_club = '';
                     $state  = 'LANE';

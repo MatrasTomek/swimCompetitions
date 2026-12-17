@@ -20,6 +20,40 @@ check('other club filtered out', sl_parse_entry_line($line, $event, $heat, 'Jord
 
 check('apostrophe name', sl_parse_entry_line("    2 O'NEIL, Mia                                  12      UKS Delfin                                             NT", $event, $heat, 'Delfin')['imie'] ?? null, "O'neil Mia");
 
+// Lanes: 10-lane pools number them 0–9 (Lublin, ZMP 13 lat 2026), others 1–10 — lane 0 used to be dropped
+$club = 'St. Olimpijczyk Proszówki';
+$lane0 = '   0 JUREK Hanna                        13   St. Olimpijczyk Proszówki                         2:36.44';
+$e = sl_parse_entry_line($lane0, $event, $heat, $club);
+check('lane 0 parsed', $e['imie'] ?? null, 'Jurek Hanna');
+check('lane 0 kept as 0', $e['tor'] ?? null, 0);
+check('lane 0 time', $e['czas'] ?? null, sl_normalize_time('2:36.44'));
+$lane10 = '  10 JUREK Hanna                        13   St. Olimpijczyk Proszówki                         2:36.44';
+check('lane 10 parsed', sl_parse_entry_line($lane10, $event, $heat, $club)['tor'] ?? null, 10);
+$lane11 = '  11 JUREK Hanna                        13   St. Olimpijczyk Proszówki                         2:36.44';
+check('lane 11 rejected', sl_parse_entry_line($lane11, $event, $heat, $club), null);
+
+$starts = fn(array $z) => array_merge(...array_map(fn($b) => $b['starty'], $z['bloki']));
+
+// Whole heat in the -layout format: a lane-0 start is imported like any other
+$layout = "Konkurencja 9                          Dziewcząt, 200m grzbietowy                                13 lat\n"
+        . "Seria 7 z 7, 11:23\n"
+        . "   0 JUREK Hanna                        13   St. Olimpijczyk Proszówki                         2:36.44\n"
+        . "   1 STĘPIEŃ Eliza                      13   UKP Gryf Dębica                                   2:34.77\n"
+        . "   9 WOLNIK Aleksandra                  13   St. Olimpijczyk Proszówki                         2:36.83\n";
+$s = $starts(parse_startlist_text($layout, $club, '25m'));
+check('layout: lane 0 and 9 imported', array_map(fn($x) => [$x['imie'], $x['tor']], $s),
+      [['Jurek Hanna', 0], ['Wolnik Aleksandra', 9]]);
+
+// Same heat as the PHP fallback extractor gives it (one field per line)
+$vertical = "Konkurencja 9, Dziewcząt, 200m grzbietowy\n"
+          . "Seria 7 z 7, 11:23\n"
+          . "0\nJUREK Hanna\n13\nSt. Olimpijczyk Proszówki\n2:36.44\n"
+          . "1\nSTĘPIEŃ Eliza\n13\nUKP Gryf Dębica\n2:34.77\n"
+          . "9\nWOLNIK Aleksandra\n13\nSt. Olimpijczyk Proszówki\n2:36.83\n";
+$s = $starts(parse_startlist_text_vertical($vertical, $club, '25m'));
+check('vertical: lane 0 and 9 imported', array_map(fn($x) => [$x['imie'], $x['tor']], $s),
+      [['Jurek Hanna', 0], ['Wolnik Aleksandra', 9]]);
+
 // sl_club_matches
 check('full name', sl_club_matches('Stowarzyszenie Olimpijczyk Proszówki', 'Stowarzyszenie Olimpijczyk Proszówki'), true);
 check('without legal form', sl_club_matches('Olimpijczyk Proszówki', 'Stowarzyszenie Olimpijczyk Proszówki'), true);
